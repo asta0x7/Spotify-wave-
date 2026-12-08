@@ -36,7 +36,7 @@ const server = http.createServer((request, response) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Wave is running locally at http://localhost:${port}`);
+  console.log(`Clef is running locally at http://localhost:${port}`);
   const addresses = Object.values(os.networkInterfaces()).flat().filter((item) => item && item.family === "IPv4" && !item.internal);
   for (const item of addresses) console.log(`Network link: http://${item.address}:${port}`);
   console.log("Devices must be on the same Wi-Fi or LAN. Press Ctrl+C to stop the server.");

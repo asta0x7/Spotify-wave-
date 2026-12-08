@@ -1,4 +1,4 @@
-# Wave
+# Clef
 
 Static music player prototype.
 
