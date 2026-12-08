@@ -5,34 +5,64 @@ const os = require("node:os");
 
 const host = "0.0.0.0";
 const port = Number(process.env.PORT || 8000);
-const indexPath = path.join(__dirname, "index.html");
+const root = path.resolve(__dirname);
+const contentTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".mp3": "audio/mpeg",
+  ".m4a": "audio/mp4",
+  ".aac": "audio/aac",
+  ".wav": "audio/wav",
+  ".ogg": "audio/ogg",
+  ".flac": "audio/flac",
+};
 
 const server = http.createServer((request, response) => {
-  const pathname = new URL(request.url, `http://localhost:${port}`).pathname;
-
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { Allow: "GET, HEAD" });
     response.end("Method not allowed");
     return;
   }
 
-  if (pathname !== "/" && pathname !== "/index.html") {
-    response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    response.end("Not found");
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url, `http://localhost:${port}`).pathname);
+  } catch {
+    response.writeHead(400);
+    response.end("Bad request");
     return;
   }
 
-  response.writeHead(200, {
-    "Content-Type": "text/html; charset=utf-8",
-    "Cache-Control": "no-store",
+  const requestedPath = pathname === "/" ? "/index.html" : pathname;
+  const filePath = path.resolve(root, `.${requestedPath}`);
+  if (filePath !== root && !filePath.startsWith(root + path.sep)) {
+    response.writeHead(403);
+    response.end("Forbidden");
+    return;
+  }
+
+  fs.stat(filePath, (error, stat) => {
+    if (error || !stat.isFile()) {
+      response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      response.end("Not found");
+      return;
+    }
+
+    response.writeHead(200, {
+      "Content-Type": contentTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream",
+      "Content-Length": stat.size,
+      "Cache-Control": "no-cache",
+    });
+
+    if (request.method === "HEAD") {
+      response.end();
+      return;
+    }
+
+    fs.createReadStream(filePath).pipe(response);
   });
-
-  if (request.method === "HEAD") {
-    response.end();
-    return;
-  }
-
-  fs.createReadStream(indexPath).pipe(response);
 });
 
 server.listen(port, host, () => {

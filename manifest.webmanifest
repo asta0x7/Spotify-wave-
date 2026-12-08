@@ -1,0 +1,10 @@
+{
+  "name": "Clef Music Player",
+  "short_name": "Clef",
+  "description": "Play your music, including offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212"
+}
